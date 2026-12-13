@@ -3,12 +3,20 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import SmoothScroll from '../components/SmoothScroll';
+import BrandCrop from '../components/BrandCrop';
+import TopScrollFade from '../components/TopScrollFade';
 import VideoPlayer from '../components/VideoPlayer';
 
 export default function HowItWorksClient() {
     return (
         <SmoothScroll>
-            <main className="w-full min-h-screen bg-black text-white flex flex-col items-center justify-center pt-32 pb-24 px-6 relative">
+            <main className="w-full min-h-screen bg-black text-white flex flex-col items-center justify-center pt-28 md:pt-32 pb-20 px-5 sm:px-6 relative overflow-x-clip">
+
+                <TopScrollFade surface="black" />
+                <BrandCrop
+                    variant="grid-edge"
+                    className="fixed inset-0 w-full h-full z-0"
+                />
 
                 {/* Background ambient effect */}
                 <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top,var(--foreground)_0%,transparent_50%)] opacity-[0.03] pointer-events-none" />

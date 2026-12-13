@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 export default function HomeClient() {
   const router = useRouter()
   return (
-    <main className='w-full min-h-screen overflow-hidden flex flex-col items-center justify-center relative'>
+    <main className='flex-1 w-full overflow-hidden flex flex-col items-center justify-center relative py-20 px-4'>
 
       {/* Animated Background Video — Preserves original floating motion & overlays */}
       <div className='fixed w-full h-full left-0 top-0 overflow-hidden bg-background -z-10'>
@@ -46,7 +46,7 @@ export default function HomeClient() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className='font-sans font-semibold text-4xl md:text-6xl lg:text-7xl tracking-tighter text-center max-w-5xl leading-[1.2] md:leading-[1.1] text-foreground/90'
+          className='font-sans font-semibold text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tighter text-center max-w-5xl leading-[1.15] md:leading-[1.1] text-foreground/90'
         >
           We engineer <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/60 relative inline-block">AI automations</span><br className="hidden md:block" /> that land in <span className="font-bold">production</span>.
         </motion.h1>
@@ -55,7 +55,7 @@ export default function HomeClient() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-foreground/60 text-center max-w-2xl text-lg md:text-xl font-light leading-relaxed"
+          className="text-foreground/60 text-center max-w-2xl text-base sm:text-lg md:text-xl font-light leading-relaxed"
         >
           Forward-deployed engineers turning manual workflows, ERPs, and internal data into systems that deliver measurable business value.
         </motion.p>

@@ -1,236 +1,294 @@
 "use client"
 import React, { useState } from 'react'
 import Input from '../components/Input'
-import { motion } from 'framer-motion'
-import SmoothScroll from '../components/SmoothScroll'
+import BrandCrop from '../components/BrandCrop'
+import TopScrollFade from '../components/TopScrollFade'
+import { motion, AnimatePresence } from 'framer-motion'
 
-const PROCESS_STEPS = [
+const COLLABORATION_STEPS = [
     {
         step: "01",
-        title: "Initial Discovery Call",
+        title: "Initial Call",
         description:
-            "We understand your requirements, trace your current manual flow step by step, and quantify the real time and cost it takes today.",
+            "We understand your requirements, trace your current flow, and measure what it costs today.",
     },
     {
         step: "02",
-        title: "Honest Architecture Proposal",
+        title: "Honest Architecture",
         description:
-            "We design an AI-based system around your data and ROI. If we genuinely believe your workflow is better solved without AI, we will tell you.",
+            "We propose an AI-based system—and if it works better without AI, we tell you straight.",
     },
     {
         step: "03",
         title: "Forward-Deployed Build",
         description:
-            "Our engineers build, validate, and integrate the solution directly into your existing stack—ERP, CRM, Tally, Zoho, or internal databases.",
+            "Our engineers build and wire the solution directly into your live ERP, CRM, and databases.",
     },
     {
         step: "04",
-        title: "Production & Reliability",
+        title: "Production & Support",
         description:
-            "We ship with human-in-the-loop safeguards, monitor live edge cases, and maintain the system as your volume grows.",
+            "We deploy with human validation and maintain reliability as your volume scales.",
     },
 ];
 
 export default function ApplyClient() {
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        company: "",
-        stack: "",
-        workflow: "",
-    });
+    const [contact, setContact] = useState("");
+    const [email, setEmail] = useState("");
+    const [activeStep, setActiveStep] = useState<number>(0);
     const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
-    const [message, setMessage] = useState("");
-    const [reference, setReference] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (status === "submitting" || status === "sent") return;
+
         setStatus("submitting");
-        setMessage("");
+        setErrorMessage("");
 
         try {
             const res = await fetch("/api/lead", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
+                body: JSON.stringify({ contact, email }),
             });
             const data = await res.json();
 
             if (!res.ok) {
                 setStatus("error");
-                setMessage(data.error || "Please check your details and try again.");
+                setErrorMessage(data.error || "Please check your contact and email.");
                 return;
             }
 
             setStatus("sent");
-            setReference(data.reference || "");
-            setForm({ name: "", email: "", company: "", stack: "", workflow: "" });
+            setContact("");
+            setEmail("");
         } catch {
             setStatus("error");
-            setMessage("Network error. You can also reach us directly below.");
+            setErrorMessage("Network error. Please reach us directly below.");
         }
     };
 
     return (
-        <SmoothScroll>
-            <main className='w-full min-h-screen flex flex-col items-center justify-center relative pt-36 pb-24 px-6'>
+        <main className='flex-1 w-full flex items-center justify-center relative pt-24 pb-12 lg:pt-20 lg:pb-6 px-5 sm:px-8 md:px-12 lg:px-20 bg-background text-foreground overflow-x-clip'>
 
-                {/* Background ambient effect */}
-                <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top,var(--foreground)_0%,transparent_50%)] opacity-[0.03] pointer-events-none" />
+            <TopScrollFade surface="background" />
+            {/* Subtle cropped dark-blue visual with hero overlay stack */}
+            <BrandCrop
+                variant="beams"
+                className="fixed inset-0 w-full h-full z-0"
+            />
 
-                <div className='z-10 w-full max-w-4xl flex flex-col items-center'>
+            <div className='z-10 w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center'>
 
-                    {/* How does it work? */}
-                    <motion.section
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
-                        className="w-full mb-24"
-                    >
-                        <div className="text-center mb-14">
-                            <p className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/45 mb-4">
-                                How Does It Work
-                            </p>
-                            <h1 className='font-sans text-3xl md:text-5xl font-bold tracking-tight text-foreground/90'>
-                                From current flow to production.
-                            </h1>
-                            <p className='font-sans text-foreground/60 text-sm md:text-base mt-4 max-w-xl mx-auto leading-relaxed font-light'>
-                                No bloated retainers before understanding your operations. Four clear steps from first call to deployed system.
-                            </p>
-                        </div>
+                {/* LEFT: Minimal Contact Us (Contact + Email only -> morphs to Tick + Sent) */}
+                <motion.section
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                    className='lg:col-span-5 flex flex-col'
+                >
+                    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-foreground/45 mb-3">
+                        Contact Us
+                    </p>
+                    <h1 className='font-sans text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-tighter text-foreground/95 leading-[1.08]'>
+                        Bring us your last mile.
+                    </h1>
+                    <p className='font-sans text-foreground/55 text-sm md:text-base mt-3 mb-8 leading-relaxed font-light max-w-sm'>
+                        Share your contact and email. An engineer replies directly.
+                    </p>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 border-t border-foreground/10 pt-10">
-                            {PROCESS_STEPS.map((item) => (
-                                <div key={item.step} className="flex flex-col gap-3 border-b border-foreground/10 pb-8">
-                                    <span className="font-mono text-xs tracking-[0.2em] text-foreground/40">
-                                        {item.step}
-                                    </span>
-                                    <h2 className="font-sans font-semibold text-lg md:text-xl tracking-tight text-foreground/90">
-                                        {item.title}
-                                    </h2>
-                                    <p className="text-sm text-foreground/60 leading-relaxed font-light">
-                                        {item.description}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </motion.section>
-
-                    {/* Contact Form */}
-                    <motion.section
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
-                        className='w-full max-w-lg flex flex-col items-center'
-                    >
-                        <div className="text-center mb-10">
-                            <p className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/45 mb-3">
-                                Contact Us
-                            </p>
-                            <h2 className='font-sans text-2xl md:text-4xl font-bold tracking-tight text-foreground/90'>
-                                Bring us your last mile.
-                            </h2>
-                            <p className='font-sans text-foreground/60 text-sm md:text-base mt-3 leading-relaxed font-light'>
-                                Five fields. An engineer reads every request and replies with an honest assessment.
-                            </p>
-                        </div>
-
-                        {status === "sent" ? (
-                            <div className='w-full flex flex-col items-center text-center gap-4 bg-background/50 backdrop-blur-xl border border-foreground/10 p-10 rounded-3xl shadow-2xl'>
-                                <span className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/50">
-                                    Inquiry Logged {reference ? `· ${reference}` : ""}
-                                </span>
-                                <h3 className="font-sans text-2xl font-semibold tracking-tight text-foreground">
-                                    We have your workflow details.
-                                </h3>
-                                <p className="text-sm text-foreground/60 leading-relaxed font-light max-w-sm">
-                                    An engineer will review your current flow and reach out within 48 hours to schedule the initial discovery call.
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => setStatus("idle")}
-                                    className="mt-4 font-mono text-xs uppercase tracking-[0.2em] text-foreground/60 hover:text-foreground transition-colors cursor-pointer"
+                    <div className="w-full max-w-sm min-h-[196px] flex flex-col justify-center">
+                        <AnimatePresence mode="wait">
+                            {status === "sent" ? (
+                                <motion.div
+                                    key="sent-state"
+                                    initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0, y: -8 }}
+                                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                                    className="flex flex-col items-start gap-4 py-4"
                                 >
-                                    Submit another workflow →
-                                </button>
-                            </div>
-                        ) : (
-                            <form
-                                onSubmit={handleSubmit}
-                                className='w-full flex flex-col gap-6 bg-background/50 backdrop-blur-xl border border-foreground/10 p-8 rounded-3xl shadow-2xl'
-                            >
-                                <div className='flex flex-col md:flex-row items-center gap-6 w-full'>
+                                    <div className="flex items-center gap-3.5">
+                                        <div className="w-11 h-11 rounded-full border border-blue-500/40 bg-blue-500/10 flex items-center justify-center">
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                className="w-5 h-5 text-blue-400"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <motion.circle
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="9.5"
+                                                    initial={{ pathLength: 0, opacity: 0 }}
+                                                    animate={{ pathLength: 1, opacity: 0.35 }}
+                                                    transition={{ duration: 0.45, ease: "easeOut" }}
+                                                />
+                                                <motion.path
+                                                    d="M7.5 12.5l3 3 6-6.5"
+                                                    initial={{ pathLength: 0 }}
+                                                    animate={{ pathLength: 1 }}
+                                                    transition={{ duration: 0.4, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                                                />
+                                            </svg>
+                                        </div>
+                                        <span className="font-sans text-2xl font-semibold tracking-tight text-foreground">
+                                            Sent
+                                        </span>
+                                    </div>
+
+                                    <motion.p
+                                        initial={{ opacity: 0, y: 6 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.35, delay: 0.25 }}
+                                        className="font-sans text-sm md:text-base text-foreground/65 font-light leading-relaxed"
+                                    >
+                                        Our team will reach out shortly.
+                                    </motion.p>
+
+                                    <motion.button
+                                        type="button"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        transition={{ delay: 0.45 }}
+                                        onClick={() => setStatus("idle")}
+                                        className="pt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/40 hover:text-foreground transition-colors cursor-pointer"
+                                    >
+                                        Send another →
+                                    </motion.button>
+                                </motion.div>
+                            ) : (
+                                <motion.form
+                                    key="form-state"
+                                    onSubmit={handleSubmit}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                                    className='w-full flex flex-col gap-6'
+                                >
                                     <Input
-                                        name="name"
+                                        name="contact"
+                                        type="tel"
                                         required
-                                        placeholder='Your Name'
-                                        value={form.name}
-                                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                        placeholder='Contact Number'
+                                        value={contact}
+                                        onChange={(e) => {
+                                            setContact(e.target.value);
+                                            if (status === "error") setStatus("idle");
+                                        }}
                                         className="w-full"
                                     />
                                     <Input
                                         name="email"
                                         type="email"
                                         required
-                                        placeholder='Work Email'
-                                        value={form.email}
-                                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                        placeholder='Email Address'
+                                        value={email}
+                                        onChange={(e) => {
+                                            setEmail(e.target.value);
+                                            if (status === "error") setStatus("idle");
+                                        }}
                                         className="w-full"
                                     />
-                                </div>
-                                <Input
-                                    name="company"
-                                    placeholder='Company Name & Role'
-                                    value={form.company}
-                                    onChange={(e) => setForm({ ...form, company: e.target.value })}
-                                    className="w-full"
-                                />
-                                <Input
-                                    name="stack"
-                                    placeholder='Current Tools (e.g., Tally, Zoho, SAP, HubSpot, Excel)'
-                                    value={form.stack}
-                                    onChange={(e) => setForm({ ...form, stack: e.target.value })}
-                                    className="w-full"
-                                />
-                                <div className="relative inp border-b border-foreground/30">
-                                    <textarea
-                                        name="workflow"
-                                        required
-                                        rows={3}
-                                        placeholder='Describe the workflow & bottleneck (e.g., manual RFQ quoting, PO entry, internal search)'
-                                        value={form.workflow}
-                                        onChange={(e) => setForm({ ...form, workflow: e.target.value })}
-                                        className='outline-none w-full bg-transparent px-2 py-2 text-sm md:text-base placeholder:text-foreground/40 resize-none'
-                                    />
-                                </div>
 
-                                {status === "error" && (
-                                    <p className="font-mono text-xs text-red-400">
-                                        {message}
-                                    </p>
-                                )}
+                                    {status === "error" && (
+                                        <p className="font-mono text-xs text-red-400">
+                                            {errorMessage}
+                                        </p>
+                                    )}
 
+                                    <div className="pt-2">
+                                        <motion.button
+                                            type="submit"
+                                            disabled={status === "submitting"}
+                                            whileHover={{ scale: 1.02 }}
+                                            whileTap={{ scale: 0.98 }}
+                                            transition={{ type: "spring", stiffness: 400, damping: 28 }}
+                                            className='h-11 px-7 rounded-full bg-foreground text-background font-sans font-semibold text-sm inline-flex items-center gap-2.5 shadow-md cursor-pointer disabled:opacity-60'
+                                        >
+                                            <span>{status === "submitting" ? "Sending..." : "Submit"}</span>
+                                            <span className="text-xs opacity-70">→</span>
+                                        </motion.button>
+                                    </div>
+                                </motion.form>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-xs text-foreground/45">
+                        <a href="tel:+919561894119" className="hover:text-foreground transition-colors font-bold text-foreground/65">
+                            +91 9561894119
+                        </a>
+                        <span className="text-foreground/20">|</span>
+                        <a href="mailto:info@arogyai.tech" className="hover:text-foreground transition-colors font-bold text-foreground/65">
+                            info@arogyai.tech
+                        </a>
+                    </div>
+                </motion.section>
+
+                {/* RIGHT: How We Collaborate (Borderless Apple-minimal vertical list) */}
+                <motion.section
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                    className='lg:col-span-7 lg:pl-12 flex flex-col justify-center'
+                >
+                    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-foreground/45 mb-6">
+                        How We Collaborate
+                    </p>
+
+                    <div className="flex flex-col divide-y divide-foreground/10 border-t border-b border-foreground/10">
+                        {COLLABORATION_STEPS.map((item, idx) => {
+                            const isActive = activeStep === idx;
+                            return (
                                 <button
-                                    type="submit"
-                                    disabled={status === "submitting"}
-                                    className='mt-2 bg-foreground text-background font-semibold text-sm md:text-base px-6 py-4 rounded-xl cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all shadow-md disabled:opacity-60'
+                                    key={item.step}
+                                    type="button"
+                                    onMouseEnter={() => setActiveStep(idx)}
+                                    onFocus={() => setActiveStep(idx)}
+                                    onClick={() => setActiveStep(idx)}
+                                    className="relative py-4 sm:py-5 text-left cursor-pointer focus:outline-none"
                                 >
-                                    {status === "submitting" ? "Sending..." : "Book Discovery Call"}
-                                </button>
-                            </form>
-                        )}
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="collab-indicator"
+                                            transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                                            className="absolute -left-3 sm:-left-4 top-4 bottom-4 w-[2px] bg-blue-400/80 rounded-full"
+                                        />
+                                    )}
 
-                        <div className="mt-12 flex flex-col items-center text-center gap-3 font-mono text-xs text-foreground/50">
-                            <span className="uppercase tracking-[0.1em]">Or reach out directly</span>
-                            <div className="flex flex-row items-center gap-4">
-                                <a href="tel:+919561894119" className="hover:text-foreground transition-colors font-bold">+91 9561894119</a>
-                                <span className="text-foreground/20">|</span>
-                                <a href="mailto:info@arogyai.tech" className="hover:text-foreground transition-colors font-bold">info@arogyai.tech</a>
-                            </div>
-                        </div>
-                    </motion.section>
-                </div>
-            </main>
-        </SmoothScroll>
+                                    <motion.div
+                                        animate={{
+                                            x: isActive ? 6 : 0,
+                                            opacity: isActive ? 1 : 0.45,
+                                        }}
+                                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                        className="grid grid-cols-12 gap-3 items-baseline"
+                                    >
+                                        <span className="col-span-2 sm:col-span-1 font-mono text-xs tracking-[0.2em] text-foreground/55">
+                                            {item.step}
+                                        </span>
+                                        <div className="col-span-10 sm:col-span-11 flex flex-col gap-1">
+                                            <h2 className="font-sans font-medium text-base sm:text-lg tracking-tight text-foreground">
+                                                {item.title}
+                                            </h2>
+                                            <p className="text-xs sm:text-sm text-foreground/60 leading-relaxed font-light">
+                                                {item.description}
+                                            </p>
+                                        </div>
+                                    </motion.div>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </motion.section>
+
+            </div>
+        </main>
     )
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SmoothScroll from "../../components/SmoothScroll";
+import BrandCrop from "../../components/BrandCrop";
+import TopScrollFade from "../../components/TopScrollFade";
 
 export const metadata: Metadata = {
   title: "Enterprise RAG & Internal Knowledge Systems",
@@ -41,8 +43,13 @@ const CAPABILITIES = [
 export default function EnterpriseRagPage() {
   return (
     <SmoothScroll>
-      <main className="w-full min-h-screen bg-background text-foreground pt-36 pb-28 px-6 md:px-12 relative">
-        <div className="max-w-4xl mx-auto">
+      <main className="w-full min-h-screen bg-background text-foreground pt-28 md:pt-36 pb-24 px-5 sm:px-8 md:px-12 relative overflow-x-clip">
+        <TopScrollFade surface="background" />
+        <BrandCrop
+          variant="beams"
+          className="fixed inset-0 w-full h-full z-0"
+        />
+        <div className="max-w-4xl mx-auto relative z-10">
           <div className="mb-20">
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/45 mb-5">
               Enterprise Knowledge Systems
