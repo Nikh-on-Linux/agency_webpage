@@ -5,6 +5,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import SmoothScroll from '../components/SmoothScroll';
+import BrandCrop from '../components/BrandCrop';
+import TopScrollFade from '../components/TopScrollFade';
 import Link from 'next/link';
 
 if (typeof window !== 'undefined') {
@@ -122,7 +124,13 @@ export default function WhyWeExistClient() {
 
     return (
         <SmoothScroll>
-            <main ref={containerRef} className="w-full min-h-screen bg-black text-white selection:bg-white selection:text-black relative">
+            <main ref={containerRef} className="w-full min-h-screen bg-black text-white selection:bg-white selection:text-black relative overflow-x-clip">
+
+                <TopScrollFade surface="black" />
+                <BrandCrop
+                    variant="grid-edge"
+                    className="fixed inset-0 w-full h-full z-0"
+                />
 
                 {/* Fixed Titles - Centered perfectly with flexbox */}
                 <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center justify-center gap-4 pointer-events-none w-full">
@@ -154,12 +162,12 @@ export default function WhyWeExistClient() {
                             className="w-full flex flex-col relative"
                         >
                             {/* Desktop side label — alternating margins */}
-                            <div className={`hidden lg:block absolute top-0 w-44 text-white/40 uppercase tracking-[0.2em] text-xs md:text-sm font-bold font-mono ${i % 2 === 0 ? '-left-52 text-right' : '-right-52 text-left'}`}>
+                            <div className={`hidden xl:block absolute top-0 w-44 text-white/40 uppercase tracking-[0.2em] text-xs md:text-sm font-bold font-mono ${i % 2 === 0 ? '-left-52 text-right' : '-right-52 text-left'}`}>
                                 {para.title}
                             </div>
 
-                            {/* Mobile label (above content) */}
-                            <div className="lg:hidden text-white/40 uppercase tracking-[0.2em] text-xs font-bold font-mono mb-4">
+                            {/* Mobile & Tablet label (above content) */}
+                            <div className="xl:hidden text-white/40 uppercase tracking-[0.2em] text-xs font-bold font-mono mb-4">
                                 {para.title}
                             </div>
 

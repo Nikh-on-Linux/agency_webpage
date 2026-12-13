@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import SmoothScroll from "../components/SmoothScroll";
+import TopScrollFade from "../components/TopScrollFade";
 
 interface ProjectItem {
   index: string;
@@ -12,7 +13,7 @@ interface ProjectItem {
   metric: string;
   summary: string;
   architecture: string[];
-  link?: { label: string; href: string };
+  links?: { label: string; href: string }[];
 }
 
 const COMMERCIAL_WORK: ProjectItem[] = [
@@ -29,10 +30,12 @@ const COMMERCIAL_WORK: ProjectItem[] = [
       "Automated pricing validation & quote generation",
       "Multi-database & CRM/ERP workflow integration",
     ],
-    link: {
-      label: "Manufacturing quotation solution →",
-      href: "/solutions/manufacturing-quotation-automation",
-    },
+    links: [
+      {
+        label: "Manufacturing quotation solution →",
+        href: "/solutions/manufacturing-quotation-automation",
+      },
+    ],
   },
   {
     index: "02",
@@ -47,10 +50,12 @@ const COMMERCIAL_WORK: ProjectItem[] = [
       "Contextual LLM reasoning with source attribution",
       "Enterprise knowledge access & permission boundaries",
     ],
-    link: {
-      label: "Enterprise RAG architecture →",
-      href: "/solutions/enterprise-rag",
-    },
+    links: [
+      {
+        label: "Enterprise RAG architecture →",
+        href: "/solutions/enterprise-rag",
+      },
+    ],
   },
   {
     index: "03",
@@ -81,10 +86,12 @@ const RECOGNITION_WORK: ProjectItem[] = [
       "High-precision retrieval under strict technical criteria",
       "Evaluated in national initiative with NCIIPC, DPIIT & FITT",
     ],
-    link: {
-      label: "Official challenge reference ↗",
-      href: "https://ai-grand-challenge.in/",
-    },
+    links: [
+      {
+        label: "Official challenge reference ↗",
+        href: "https://ai-grand-challenge.in/",
+      },
+    ],
   },
   {
     index: "05",
@@ -98,10 +105,16 @@ const RECOGNITION_WORK: ProjectItem[] = [
       "Automated clinical documentation workflow",
       "Selected from 2,500+ entries across 38 countries",
     ],
-    link: {
-      label: "Official PIB press release ↗",
-      href: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2228327&lang=2&reg=3",
-    },
+    links: [
+      {
+        label: "See how it works →",
+        href: "/how-it-works",
+      },
+      {
+        label: "Official PIB press release ↗",
+        href: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2228327&lang=2&reg=3",
+      },
+    ],
   },
 ];
 
@@ -114,8 +127,6 @@ function ProjectRow({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const isExternal = item.link?.href.startsWith("http");
-
   return (
     <div className="border-b border-foreground/10">
       <button
@@ -124,7 +135,7 @@ function ProjectRow({
         aria-expanded={isOpen}
         className="w-full py-7 md:py-9 flex flex-col md:flex-row md:items-baseline justify-between gap-3 text-left group cursor-pointer"
       >
-        <div className="flex items-baseline gap-5 md:gap-8">
+        <div className="flex items-baseline gap-5 md:gap-7">
           <span className="font-mono text-xs text-foreground/40 tracking-[0.2em]">
             {item.index}
           </span>
@@ -138,8 +149,8 @@ function ProjectRow({
           </div>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-6 pl-9 md:pl-0">
-          <span className="font-mono text-xs md:text-sm text-foreground/70 tracking-wide">
+        <div className="flex items-center justify-between md:justify-end gap-4 md:gap-6 pl-9 md:pl-0 shrink-0">
+          <span className="font-mono text-xs md:text-sm text-foreground/70 tracking-wide whitespace-nowrap">
             {item.metric}
           </span>
           <span
@@ -161,7 +172,7 @@ function ProjectRow({
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="pb-8 pl-9 md:pl-14 pr-2 md:pr-12 grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div className="pb-8 pl-9 md:pl-12 pr-2 grid grid-cols-1 md:grid-cols-12 gap-6">
               <p className="md:col-span-7 text-sm md:text-base text-foreground/65 leading-relaxed font-light">
                 {item.summary}
               </p>
@@ -179,25 +190,30 @@ function ProjectRow({
                   </span>
                 ))}
 
-                {item.link && (
-                  <div className="pt-3">
-                    {isExternal ? (
-                      <a
-                        href={item.link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground transition-colors"
-                      >
-                        {item.link.label}
-                      </a>
-                    ) : (
-                      <Link
-                        href={item.link.href}
-                        className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground transition-colors"
-                      >
-                        {item.link.label}
-                      </Link>
-                    )}
+                {item.links && item.links.length > 0 && (
+                  <div className="pt-3 flex flex-col gap-2">
+                    {item.links.map((link) => {
+                      const isExternal = link.href.startsWith("http");
+                      return isExternal ? (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/65 hover:text-foreground transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/85 hover:text-foreground transition-colors font-bold"
+                        >
+                          {link.label}
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -218,87 +234,83 @@ export default function ProjectsClient() {
 
   return (
     <SmoothScroll>
-      <main className="w-full min-h-screen bg-background text-foreground pt-36 pb-28 px-6 md:px-12 relative">
+      <main className="w-full min-h-screen bg-background text-foreground pt-28 md:pt-36 pb-28 px-5 sm:px-8 md:px-12 lg:px-20 relative">
+        <TopScrollFade surface="background" />
         <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top,var(--foreground)_0%,transparent_55%)] opacity-[0.03] pointer-events-none" />
 
-        <div className="max-w-4xl mx-auto relative z-10">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-20"
-          >
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/45 mb-5">
-              Deployed Work &amp; Credibility
-            </p>
-            <h1 className="font-sans font-semibold text-4xl md:text-6xl tracking-tighter leading-[1.08] text-foreground/90 mb-6">
-              Everyone has demos.
-              <br />
-              We ship into production.
-            </h1>
-            <p className="text-foreground/60 text-base md:text-lg font-light max-w-2xl leading-relaxed">
-              Commercial AI systems engineered inside live business operations—alongside national and global technical recognition.
-            </p>
-          </motion.div>
-
-          {/* Commercial Implementations */}
-          <section className="mb-20">
-            <div className="flex items-center justify-between border-b border-foreground/15 pb-3 mb-2">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-foreground/50">
-                Commercial Implementations
-              </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/35">
-                Select to inspect
-              </span>
-            </div>
-            {COMMERCIAL_WORK.map((item) => (
-              <ProjectRow
-                key={item.index}
-                item={item}
-                isOpen={openIndex === item.index}
-                onToggle={() => toggle(item.index)}
-              />
-            ))}
-          </section>
-
-          {/* Government Challenges & Recognition */}
-          <section className="mb-24">
-            <div className="flex items-center justify-between border-b border-foreground/15 pb-3 mb-2">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-foreground/50">
-                AI Challenges &amp; Recognition
-              </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/35">
-                Verified milestones
-              </span>
-            </div>
-            {RECOGNITION_WORK.map((item) => (
-              <ProjectRow
-                key={item.index}
-                item={item}
-                isOpen={openIndex === item.index}
-                onToggle={() => toggle(item.index)}
-              />
-            ))}
-          </section>
-
-          {/* Next Action — Matches original narrative handoff */}
-          <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-6 pt-4">
-            <Link
-              href="/how-it-works"
-              className="font-mono text-xs uppercase tracking-[0.2em] text-foreground/45 hover:text-foreground transition-colors"
+        <div className="max-w-6xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          {/* LEFT STICKY HEADING */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-36 lg:self-start flex flex-col">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             >
-              Watch system walkthrough →
-            </Link>
-            <Link
-              href="/why-we-exist"
-              className="group flex items-center gap-3 text-foreground/60 hover:text-foreground transition-colors text-sm md:text-base font-mono uppercase tracking-[0.2em] font-bold"
-            >
-              Read our philosophy
-              <span className="group-hover:translate-x-2 transition-transform">
-                →
-              </span>
-            </Link>
+              <p className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/45 mb-5">
+                Deployed Work &amp; Credibility
+              </p>
+              <h1 className="font-sans font-semibold text-3xl sm:text-4xl lg:text-[42px] tracking-tighter leading-[1.08] text-foreground/90 mb-6">
+                Everyone has demos.
+                <br />
+                We ship into production.
+              </h1>
+              <p className="text-foreground/60 text-sm sm:text-base font-light leading-relaxed mb-10">
+                Commercial AI systems engineered inside live business operations—alongside national and global technical recognition.
+              </p>
+
+              <Link
+                href="/why-we-exist"
+                className="group inline-flex items-center gap-3 text-foreground/60 hover:text-foreground transition-colors text-xs sm:text-sm font-mono uppercase tracking-[0.2em] font-bold"
+              >
+                Read our philosophy
+                <span className="group-hover:translate-x-2 transition-transform">
+                  →
+                </span>
+              </Link>
+            </motion.div>
+          </aside>
+
+          {/* RIGHT SCROLLING PROJECTS */}
+          <div className="lg:col-span-8 flex flex-col">
+            {/* Commercial Implementations */}
+            <section className="mb-20">
+              <div className="flex items-center justify-between border-b border-foreground/15 pb-3 mb-2">
+                <span className="font-mono text-xs uppercase tracking-[0.2em] text-foreground/50">
+                  Commercial Implementations
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/35">
+                  Select to inspect
+                </span>
+              </div>
+              {COMMERCIAL_WORK.map((item) => (
+                <ProjectRow
+                  key={item.index}
+                  item={item}
+                  isOpen={openIndex === item.index}
+                  onToggle={() => toggle(item.index)}
+                />
+              ))}
+            </section>
+
+            {/* Government Challenges & Recognition */}
+            <section>
+              <div className="flex items-center justify-between border-b border-foreground/15 pb-3 mb-2">
+                <span className="font-mono text-xs uppercase tracking-[0.2em] text-foreground/50">
+                  AI Challenges &amp; Recognition
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/35">
+                  Verified milestones
+                </span>
+              </div>
+              {RECOGNITION_WORK.map((item) => (
+                <ProjectRow
+                  key={item.index}
+                  item={item}
+                  isOpen={openIndex === item.index}
+                  onToggle={() => toggle(item.index)}
+                />
+              ))}
+            </section>
           </div>
         </div>
       </main>

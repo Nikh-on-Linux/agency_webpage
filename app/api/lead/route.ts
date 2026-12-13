@@ -1,25 +1,19 @@
 import { NextResponse } from "next/server";
 
 interface LeadPayload {
-  name?: string;
+  contact?: string;
   email?: string;
-  company?: string;
-  stack?: string;
-  workflow?: string;
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as LeadPayload;
-    const name = body.name?.trim() ?? "";
+    const contact = body.contact?.trim() ?? "";
     const email = body.email?.trim() ?? "";
-    const company = body.company?.trim() ?? "";
-    const stack = body.stack?.trim() ?? "";
-    const workflow = body.workflow?.trim() ?? "";
 
-    if (!name || !email || !workflow) {
+    if (!contact || !email) {
       return NextResponse.json(
-        { error: "Please provide your name, work email, and workflow details." },
+        { error: "Please enter both your contact number and email." },
         { status: 400 }
       );
     }
@@ -38,21 +32,15 @@ export async function POST(request: Request) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
+          contact,
           email,
-          company,
-          stack,
-          workflow,
           submittedAt: new Date().toISOString(),
         }),
       });
     } else {
       console.info("[Lead Inquiry]", {
-        name,
+        contact,
         email,
-        company,
-        stack,
-        workflow,
         submittedAt: new Date().toISOString(),
       });
     }
@@ -63,7 +51,7 @@ export async function POST(request: Request) {
     });
   } catch {
     return NextResponse.json(
-      { error: "Unable to process your request right now." },
+      { error: "Unable to send right now. Reach us directly below." },
       { status: 500 }
     );
   }
