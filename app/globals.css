@@ -88,7 +88,8 @@ body {
   transform: scaleX(0);
 }
 
-.inp:has(input:focus)::after{
+.inp:has(input:focus)::after,
+.inp:has(textarea:focus)::after{
   transform: scaleX(1);
 }
 

@@ -1,14 +1,19 @@
 "use client"
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+const emptySubscribe = () => () => {};
 
 function Header({ className = "" }: { className?: string }) {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [mounted, setMounted] = useState(false);
+    const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+    const pathname = usePathname();
 
-    React.useEffect(() => {
-        setMounted(true);
-    }, []);
+    const navLinkClass = (href: string) =>
+        `hover:text-foreground tracking-wide ${
+            pathname === href ? 'text-foreground' : ''
+        } ${mounted ? 'transition-colors' : ''}`;
 
     return (
         <header className={`fixed top-0 left-0 w-full z-50 flex flex-col items-center justify-center px-6 md:px-12 ${className}`}>
@@ -24,13 +29,13 @@ function Header({ className = "" }: { className?: string }) {
                     <nav className='hidden md:block'>
                         <ul className='flex flex-row text-xs md:text-sm font-medium items-center gap-8 text-foreground/70'>
                             <li>
-                                <Link href={"/why-we-exist"} className={`hover:text-foreground tracking-wide ${mounted ? 'transition-colors' : ''}`}>
-                                    Philosophy
+                                <Link href={"/projects"} className={navLinkClass("/projects")}>
+                                    Projects
                                 </Link>
                             </li>
                             <li>
-                                <Link href={"/how-it-works"} className={`hover:text-foreground tracking-wide ${mounted ? 'transition-colors' : ''}`}>
-                                    How it works
+                                <Link href={"/why-we-exist"} className={navLinkClass("/why-we-exist")}>
+                                    Philosophy
                                 </Link>
                             </li>
                         </ul>
@@ -39,15 +44,16 @@ function Header({ className = "" }: { className?: string }) {
 
                 {/* Right Side (CTA & Mobile Menu Toggle) */}
                 <div className='flex items-center gap-4'>
-                    <button 
-                        onClick={() => window.open("https://forms.gle/ZcykQ29xW15HQCLh7", "_blank")} 
+                    <Link 
+                        href={"/apply"}
                         className={`bg-foreground text-background text-xs md:text-sm font-semibold px-5 py-2 hover:scale-105 active:scale-95 rounded-full ${mounted ? 'transition-all duration-300' : ''}`}
                     >
-                        Apply
-                    </button>
+                        Contact
+                    </Link>
                     
                     {/* Mobile Hamburger */}
                     <button 
+                        aria-label="Toggle navigation menu"
                         className="md:hidden flex flex-col justify-center items-center w-6 h-6 space-y-1.5 focus:outline-none"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     >
@@ -66,11 +72,14 @@ function Header({ className = "" }: { className?: string }) {
                     <Link href={"/"} onClick={() => setIsMobileMenuOpen(false)} className={`text-foreground hover:text-foreground/70 ${mounted ? 'transition-colors' : ''}`}>
                         Home
                     </Link>
+                    <Link href={"/projects"} onClick={() => setIsMobileMenuOpen(false)} className={`text-foreground hover:text-foreground/70 ${mounted ? 'transition-colors' : ''}`}>
+                        Projects
+                    </Link>
                     <Link href={"/why-we-exist"} onClick={() => setIsMobileMenuOpen(false)} className={`text-foreground hover:text-foreground/70 ${mounted ? 'transition-colors' : ''}`}>
                         Philosophy
                     </Link>
-                    <Link href={"/how-it-works"} onClick={() => setIsMobileMenuOpen(false)} className={`text-foreground hover:text-foreground/70 ${mounted ? 'transition-colors' : ''}`}>
-                        How it works
+                    <Link href={"/apply"} onClick={() => setIsMobileMenuOpen(false)} className={`text-foreground hover:text-foreground/70 ${mounted ? 'transition-colors' : ''}`}>
+                        Contact
                     </Link>
                 </nav>
             </div>

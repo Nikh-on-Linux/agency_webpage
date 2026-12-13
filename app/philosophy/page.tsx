@@ -1,1 +1,1 @@
-export { default } from '../why-we-exist/page';
+export { default, metadata } from '../why-we-exist/page';

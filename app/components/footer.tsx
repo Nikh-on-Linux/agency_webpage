@@ -10,6 +10,9 @@ export default function Footer() {
             </div>
             
             <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-3">
+                <Link href="/solutions/manufacturing-quotation-automation" className="hover:text-foreground transition-colors">Manufacturing AI</Link>
+                <span className="text-foreground/20">|</span>
+                <Link href="/solutions/enterprise-rag" className="hover:text-foreground transition-colors">Enterprise RAG</Link>
                 <span className="text-foreground/20">|</span>
                 <Link href="https://x.com" target="_blank" className="hover:text-foreground transition-colors">X</Link>
                 <span className="text-foreground/20">|</span>
