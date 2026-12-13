@@ -7,7 +7,8 @@ import { useGSAP } from '@gsap/react';
 import SmoothScroll from '../components/SmoothScroll';
 import BrandCrop from '../components/BrandCrop';
 import TopScrollFade from '../components/TopScrollFade';
-import Link from 'next/link';
+import SpecularButton from '../components/button';
+import { useRouter } from 'next/navigation';
 
 if (typeof window !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -61,6 +62,7 @@ const paragraphs = [
 ];
 
 export default function WhyWeExistClient() {
+    const router = useRouter();
     const containerRef = useRef<HTMLDivElement>(null);
     const paraRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -178,12 +180,29 @@ export default function WhyWeExistClient() {
                         </div>
                     ))}
 
-                    {/* Next Action -> Contact Us & How It Works */}
+                    {/* Next Action -> Contact Us Button */}
                     <div className="w-full flex justify-center mt-12">
-                        <Link href="/apply" className="group flex items-center gap-3 text-white/40 hover:text-white transition-colors text-sm md:text-base font-mono uppercase tracking-[0.2em] font-bold">
-                            See how we work &amp; talk to us
-                            <span className="group-hover:translate-x-2 transition-transform">→</span>
-                        </Link>
+                        <SpecularButton
+                            size="md"
+                            radius={60}
+                            tint="#ffffff"
+                            tintOpacity={0}
+                            blur={10}
+                            textColor="#f5f5f5"
+                            lineColor="#ffffff"
+                            baseColor="#525252"
+                            intensity={0.8}
+                            shineSize={5}
+                            shineFade={40}
+                            thickness={1.2}
+                            speed={0.8}
+                            followMouse
+                            proximity={190}
+                            autoAnimate
+                            onClick={() => router.push('/apply')}
+                        >
+                            Contact us
+                        </SpecularButton>
                     </div>
                 </div>
 
